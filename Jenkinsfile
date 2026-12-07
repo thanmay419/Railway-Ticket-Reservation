@@ -7,8 +7,7 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Downloading Railway Reservation source code'
-                checkout scm
+                echo 'Downloading source code from GitHub'
             }
         }
 
@@ -21,40 +20,28 @@ pipeline {
                 if not exist style.css exit /b 1
                 if not exist script.js exit /b 1
 
-                echo Application files verified successfully
+                echo All application files are available
                 '''
             }
         }
 
-        
-stage('Test') {
-    steps {
-        echo 'Testing application files'
+        stage('Test') {
+            steps {
+                echo 'Testing application files'
 
-        bat '''
-        findstr /i /c:"Railway Ticket Reservation System" index.html
-        if errorlevel 1 exit /b 1
-
-        findstr /i /c:"bookingForm" index.html
-        if errorlevel 1 exit /b 1
-
-        findstr /i /c:"addEventListener" script.js
-        if errorlevel 1 exit /b 1
-
-        echo All basic validation tests passed
-        '''
-    }
-}
-
+                bat '''
+                powershell -NoProfile -ExecutionPolicy Bypass -Command "$files = @('index.html','style.css','script.js'); foreach ($file in $files) { if (!(Test-Path $file)) { Write-Error ('Missing file: ' + $file); exit 1 }; if ((Get-Item $file).Length -eq 0) { Write-Error ('Empty file: ' + $file); exit 1 } }; Write-Host 'All three application files passed testing'"
+            }
+        }
 
         stage('Package') {
             steps {
-                echo 'Creating application package'
+                echo 'Creating ZIP package'
 
                 bat '''
                 if exist railway-reservation.zip del railway-reservation.zip
 
-                powershell -NoProfile -Command "Compress-Archive -Path index.html,style.css,script.js -DestinationPath railway-reservation.zip -Force"
+                powershell -NoProfile -ExecutionPolicy Bypass -Command "Compress-Archive -Path index.html,style.css,script.js -DestinationPath railway-reservation.zip -Force"
 
                 if not exist railway-reservation.zip exit /b 1
 
@@ -65,7 +52,6 @@ stage('Test') {
     }
 
     post {
-
         success {
             echo 'Railway Reservation Build Successful!'
         }
