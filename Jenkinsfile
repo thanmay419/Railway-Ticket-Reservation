@@ -26,24 +26,26 @@ pipeline {
             }
         }
 
-        stage('Test') {
-            steps {
-                echo 'Testing application files'
+        
+stage('Test') {
+    steps {
+        echo 'Testing application files'
 
-                bat '''
-                findstr /i /c:"Railway Ticket Reservation System" index.html
-                if errorlevel 1 exit /b 1
+        bat '''
+        findstr /i /c:"Railway Ticket Reservation System" index.html
+        if errorlevel 1 exit /b 1
 
-                findstr /i /c:"bookingForm" index.html
-                if errorlevel 1 exit /b 1
+        findstr /i /c:"bookingForm" index.html
+        if errorlevel 1 exit /b 1
 
-                findstr /i /c:"addEventListener" script.js
-                if errorlevel 1 exit /b 1
+        findstr /i /c:"addEventListener" script.js
+        if errorlevel 1 exit /b 1
 
-                echo All basic validation tests passed
-                '''
-            }
-        }
+        echo All basic validation tests passed
+        '''
+    }
+}
+
 
         stage('Package') {
             steps {
