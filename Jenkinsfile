@@ -1,24 +1,26 @@
 
 pipeline {
+
     agent any
 
     stages {
 
         stage('Checkout') {
             steps {
-                echo 'Downloading source code'
+                echo 'Downloading Railway Reservation source code'
                 checkout scm
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Starting build'
+                echo 'Starting application build'
 
                 bat '''
                 if not exist index.html exit /b 1
                 if not exist style.css exit /b 1
                 if not exist script.js exit /b 1
+
                 echo Application files verified successfully
                 '''
             }
@@ -29,34 +31,39 @@ pipeline {
                 echo 'Testing application files'
 
                 bat '''
-                findstr /i "<html" index.html
+                findstr /i /c:"Railway Ticket Reservation System" index.html
                 if errorlevel 1 exit /b 1
 
-                findstr /i "bookingForm" index.html
+                findstr /i /c:"bookingForm" index.html
                 if errorlevel 1 exit /b 1
 
-                findstr /i "addEventListener" script.js
+                findstr /i /c:"addEventListener" script.js
                 if errorlevel 1 exit /b 1
 
-                echo All tests passed
+                echo All basic validation tests passed
                 '''
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Creating ZIP package'
+                echo 'Creating application package'
 
                 bat '''
                 if exist railway-reservation.zip del railway-reservation.zip
 
-                powershell -NoProfile -Command "Compress-Archive -Path index.html,style.css,script.js -DestinationPath railway-reservation.zip"
+                powershell -NoProfile -Command "Compress-Archive -Path index.html,style.css,script.js -DestinationPath railway-reservation.zip -Force"
+
+                if not exist railway-reservation.zip exit /b 1
+
+                echo ZIP package created successfully
                 '''
             }
         }
     }
 
     post {
+
         success {
             echo 'Railway Reservation Build Successful!'
         }
