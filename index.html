@@ -1,3 +1,8 @@
+
+cd "$HOME\Desktop\Railway-Ticket-Reservation"
+
+# CREATE index.html
+@'
 <!DOCTYPE html>
 <html>
 <head>
@@ -8,12 +13,14 @@
 
     <h1>Railway Ticket Reservation System</h1>
 
-    <div class="container">ppp
+    <div class="container">
         <h2>Search Train</h2>
-        
+
+        <form id="bookingForm">
 
             <label>From Station:</label>
-            <input type="text" id
+            <input type="text" id="from" required>
+
             <label>To Station:</label>
             <input type="text" id="to" required>
 
@@ -31,3 +38,65 @@
 
 </body>
 </html>
+'@ | Set-Content -Path index.html -Encoding UTF8
+
+
+# CREATE style.css
+@'
+body {
+    font-family: Arial, sans-serif;
+    background-color: #eef2f7;
+    text-align: center;
+}
+
+h1 {
+    color: darkblue;
+}
+
+.container {
+    background-color: white;
+    width: 350px;
+    margin: 40px auto;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px;
+}
+
+button {
+    background-color: green;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+}
+'@ | Set-Content -Path style.css -Encoding UTF8
+
+
+# CREATE script.js
+@'
+document.getElementById("bookingForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    let from = document.getElementById("from").value;
+    let to = document.getElementById("to").value;
+    let date = document.getElementById("date").value;
+
+    document.getElementById("result").innerHTML =
+        "Train search requested from " +
+        from + " to " + to +
+        " on " + date;
+
+});
+'@ | Set-Content -Path script.js -Encoding UTF8
+
+
+# CHECK FILE SIZES
+Get-Item index.html, style.css, script.js |
+Select-Object Name, Length
